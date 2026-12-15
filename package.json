@@ -54,7 +54,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/Hocti/domgame-webdirlist.git"
+		"url": "git+https://github.com/Hocti/Webdirlist.git"
 	},
-	"bugs": "https://github.com/Hocti/domgame-webdirlist/issues"
+	"bugs": "https://github.com/Hocti/Webdirlist/issues"
 }
