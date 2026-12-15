@@ -35,7 +35,7 @@ export type ListOptions = {
 	ignoreFiles?: readonly string[];
 	/** directory names (not paths) to drop, at any depth */
 	ignoreFolders?: readonly string[];
-	/** drop the built-in noise lists too (default `true`) — see `DEFAULT_IGNORE_*` */
+	/** drop the built-in noise lists and every `.`-named file and folder too (default `true`) — see `DEFAULT_IGNORE_*` */
 	applyDefaultIgnores?: boolean;
 };
 

@@ -10,9 +10,16 @@ import type { FileEntry, ListOptions } from './types.js';
 export const DEFAULT_IGNORE_EXT: readonly string[] = ['fla', 'psd', 'ai', 'db'];
 
 /** The manifest itself, plus what the two desktop platforms scatter through every folder. */
-export const DEFAULT_IGNORE_FILES: readonly string[] = ['files.txt', 'desktop.ini', '.DS_Store', 'Thumbs.db'];
+export const DEFAULT_IGNORE_FILES: readonly string[] = ['files.txt', 'desktop.ini', 'Thumbs.db'];
 
-export const DEFAULT_IGNORE_FOLDERS: readonly string[] = ['temp', '.git', '.svn', 'node_modules', '__MACOSX'];
+export const DEFAULT_IGNORE_FOLDERS: readonly string[] = ['temp', 'node_modules', '__MACOSX'];
+
+/**
+ * A name starting with `.` is never content: it is VCS metadata (`.git`), OS litter (`.DS_Store`)
+ * or an editor's lock file left while a file is open (LibreOffice's `.~lock.x.csv#`, FUSE's
+ * `.fuse_hidden…`) — which would otherwise ship in a build made with that editor still running.
+ */
+const hidden = (name: string): boolean => name.startsWith('.');
 
 const lower = (values: readonly string[] | undefined): Set<string> | undefined =>
 	values && new Set(values.map((v) => v.toLowerCase()));
@@ -24,6 +31,7 @@ export type Filter = {
 	excludeExt: Set<string>;
 	ignoreFiles: Set<string>;
 	ignoreFolders: Set<string>;
+	ignoreHidden: boolean;
 };
 
 export function makeFilter(...layers: (ListOptions | undefined)[]): Filter {
@@ -37,12 +45,13 @@ export function makeFilter(...layers: (ListOptions | undefined)[]): Filter {
 		),
 		ignoreFiles: new Set([...(o.ignoreFiles ?? []), ...(defaults ? DEFAULT_IGNORE_FILES : [])]),
 		ignoreFolders: new Set([...(o.ignoreFolders ?? []), ...(defaults ? DEFAULT_IGNORE_FOLDERS : [])]),
+		ignoreHidden: defaults,
 	};
 }
 
 /** True when a directory *name* (one segment, not a path) is one the query does not want. */
 export function folderIgnored(name: string, filter: Filter): boolean {
-	return filter.ignoreFolders.has(name);
+	return filter.ignoreFolders.has(name) || (filter.ignoreHidden && hidden(name));
 }
 
 /**
@@ -59,7 +68,7 @@ export function accepts(entry: FileEntry, dir: string, filter: Filter): boolean 
 	if (rel !== '' && !filter.subfolders) return false;
 	if (rel !== '' && rel.split('/').some((name) => folderIgnored(name, filter))) return false;
 
-	if (filter.ignoreFiles.has(entry.name)) return false;
+	if (filter.ignoreFiles.has(entry.name) || (filter.ignoreHidden && hidden(entry.name))) return false;
 
 	const ext = entry.ext || extName(entry.name);
 	if (filter.includeExt && !filter.includeExt.has(ext)) return false;

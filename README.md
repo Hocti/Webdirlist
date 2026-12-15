@@ -105,7 +105,7 @@ assets.files('audio', {
 	excludeExt: ['txt'],
 	ignoreFiles: ['unused.wav'], // by name, not path
 	ignoreFolders: ['drafts'], // by name, at any depth
-	applyDefaultIgnores: true, // drop files.txt, .DS_Store, node_modules, .psd … (default true)
+	applyDefaultIgnores: true, // drop files.txt, any .dotfile/.dotfolder, node_modules, .psd … (default true)
 });
 ```
 

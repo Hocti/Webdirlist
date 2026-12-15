@@ -31,6 +31,16 @@ describe('NodeDirList', () => {
 		expect(list.totalSize()).toBe(110);
 	});
 
+	it("skips dotfiles and dot-folders, such as an editor's lock file beside an open file", async () => {
+		await writeFile(join(root, 'audio/.~lock.bgm.wav#'), 'lock');
+		await writeFile(join(root, 'audio/.fuse_hidden0001'), 'gone');
+		await mkdir(join(root, '.cache'), { recursive: true });
+		await writeFile(join(root, '.cache/x.wav'), 'x');
+		const list = await openNodeDir(root);
+		expect(list.files().map((e) => e.path)).toEqual(['audio/bgm.wav', 'audio/se/hit.wav']);
+		expect(list.files('', { applyDefaultIgnores: false }).map((e) => e.path)).toContain('audio/.~lock.bgm.wav#');
+	});
+
 	// The whole reason the node backend exists: no manifest sits between the answer and the disk.
 	it('sees a file that changed after it was opened, on refresh', async () => {
 		const list = await openNodeDir(root);
