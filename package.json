@@ -56,5 +56,19 @@
 		"type": "git",
 		"url": "git+https://github.com/Hocti/Webdirlist.git"
 	},
-	"bugs": "https://github.com/Hocti/Webdirlist/issues"
+	"bugs": "https://github.com/Hocti/Webdirlist/issues",
+	"publishConfig": {
+		"access": "public",
+		"exports": {
+			".": {
+				"types": "./dist/index.d.ts",
+				"import": "./dist/index.js"
+			},
+			"./node": {
+				"types": "./dist/node.d.ts",
+				"import": "./dist/node.js"
+			},
+			"./package.json": "./package.json"
+		}
+	}
 }
