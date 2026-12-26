@@ -19,6 +19,14 @@ const list = (): ManifestDirList => {
 };
 
 describe('queries', () => {
+	it('bounds a folder by its slash prefix and rebuilds the range on replacement', () => {
+		const dir = list();
+		dir.load(['zone2/a', 'zone/z', 'zone-old/b', 'zone/a', 'zone.png'].map((path) => path + '\t1\t1').join('\n'));
+		expect(dir.files('zone').map((file) => file.path)).toEqual(['zone/a', 'zone/z']);
+		expect(dir.files('zone.png').map((file) => file.path)).toEqual(['zone.png']);
+		dir.load(TREE);
+		expect(dir.files('zone')).toEqual([]);
+	});
 	it('returns the whole tree, sorted, minus the built-in noise', () => {
 		expect(
 			list()

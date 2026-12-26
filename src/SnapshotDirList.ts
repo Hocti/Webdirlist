@@ -11,6 +11,8 @@ export abstract class SnapshotDirList implements DirList {
 
 	/** path → entry, for the whole tree. Replaced wholesale by `refresh()`, never mutated in place. */
 	protected entries = new Map<string, FileEntry>();
+	/** Sort once per snapshot. Descendants of a folder form a contiguous range. */
+	private sorted: FileEntry[] = [];
 	/** every directory that contains at least one file, plus each of its ancestors, plus `''`. */
 	protected dirs = new Set<string>(['']);
 
@@ -39,6 +41,7 @@ export abstract class SnapshotDirList implements DirList {
 			map.set(entry.path, entry);
 			for (const dir of ancestorDirs(entry.dir)) dirs.add(dir);
 		}
+		this.sorted = Array.from(map.values()).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 		this.entries = map;
 		this.dirs = dirs;
 	}
@@ -47,10 +50,23 @@ export abstract class SnapshotDirList implements DirList {
 		const base = normalisePath(dir);
 		const filter = makeFilter(this.defaults, options);
 		const out: FileEntry[] = [];
-		for (const entry of this.entries.values()) {
+		const prefix = base ? base + '/' : '';
+		// isUnder also accepts the exact path when the caller names a file.
+		const exact = this.entries.get(base);
+		if (base && exact && accepts(exact, base, filter)) out.push(exact);
+		let start = 0;
+		let end = this.sorted.length;
+		while (start < end) {
+			const middle = Math.floor((start + end) / 2);
+			if (this.sorted[middle]!.path < prefix) start = middle + 1;
+			else end = middle;
+		}
+		for (let i = start; i < this.sorted.length; i++) {
+			const entry = this.sorted[i]!;
+			if (!entry.path.startsWith(prefix)) break;
 			if (accepts(entry, base, filter)) out.push(entry);
 		}
-		return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+		return out;
 	}
 
 	folders(dir = ''): string[] {
