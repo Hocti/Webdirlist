@@ -1,6 +1,6 @@
 {
 	"name": "webdirlist",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "List a directory tree the same way in a browser and in node — a generated files.txt on the web, live fs in node",
 	"type": "module",
 	"module": "./dist/index.js",
